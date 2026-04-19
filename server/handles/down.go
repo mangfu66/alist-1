@@ -33,6 +33,12 @@ func Down(c *gin.Context) {
 		Proxy(c)
 		return
 	}
+	if storage.GetStorage().Driver == "Quark" && utils.GetFileType(filename) == conf.IMAGE {
+		if _, directDownload := c.GetQuery("d"); !directDownload {
+			Proxy(c)
+			return
+		}
+	}
 	if common.ShouldProxy(storage, filename) {
 		Proxy(c)
 		return
