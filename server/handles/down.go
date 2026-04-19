@@ -29,6 +29,10 @@ func Down(c *gin.Context) {
 		common.ErrorResp(c, err, 500)
 		return
 	}
+	if c.Query("type") == "preview" && storage.GetStorage().Driver == "Quark" && utils.GetFileType(filename) == conf.IMAGE {
+		Proxy(c)
+		return
+	}
 	if common.ShouldProxy(storage, filename) {
 		Proxy(c)
 		return
