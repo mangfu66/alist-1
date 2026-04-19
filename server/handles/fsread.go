@@ -383,6 +383,7 @@ func FsGet(c *gin.Context) {
 		}
 		forceRedirectRawURL := storage.GetStorage().Driver == "BaiduYouth"
 		forceProxyRawURL := storage.GetStorage().Driver == "Quark" && utils.GetFileType(obj.GetName()) == conf.VIDEO
+		forceProxyImagePreviewRawURL := storage.GetStorage().Driver == "Quark" && utils.GetFileType(obj.GetName()) == conf.IMAGE
 		if forceRedirectRawURL {
 			// Baidu Youth direct links are minted per request and are not stable enough
 			// to expose as fs/get raw_url. Return the local /d endpoint so the frontend
@@ -391,7 +392,7 @@ func FsGet(c *gin.Context) {
 				common.GetApiUrl(c.Request),
 				utils.EncodePath(reqPath, true),
 				query)
-		} else if storage.Config().MustProxy() || storage.GetStorage().WebProxy || forceProxyRawURL {
+		} else if storage.Config().MustProxy() || storage.GetStorage().WebProxy || forceProxyRawURL || forceProxyImagePreviewRawURL {
 			if storage.GetStorage().DownProxyUrl != "" {
 				rawURL = common.BuildDownProxyURL(
 					storage.GetStorage().DownProxyUrl,
