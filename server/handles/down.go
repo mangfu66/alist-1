@@ -80,6 +80,21 @@ func Proxy(c *gin.Context) {
 		localProxy(c, link, file, storage.GetStorage().ProxyRange)
 		return
 	}
+	if storage.GetStorage().Driver == "Quark" && utils.GetFileType(filename) == conf.IMAGE {
+		if _, directDownload := c.GetQuery("d"); !directDownload {
+			link, file, err := fs.Link(c, rawPath, model.LinkArgs{
+				Header:  c.Request.Header,
+				Type:    c.Query("type"),
+				HttpReq: c.Request,
+			})
+			if err != nil {
+				common.ErrorResp(c, err, 500)
+				return
+			}
+			localProxy(c, link, file, storage.GetStorage().ProxyRange)
+			return
+		}
+	}
 	if canProxy(storage, filename) {
 		downProxyUrl := storage.GetStorage().DownProxyUrl
 		if downProxyUrl != "" {
