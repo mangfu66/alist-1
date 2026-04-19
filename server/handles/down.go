@@ -21,6 +21,19 @@ import (
 	"github.com/yuin/goldmark/extension"
 )
 
+func shouldQuarkImageViewProxy(c *gin.Context, storage driver.Driver, filename string) bool {
+	if storage.GetStorage().Driver != "Quark" {
+		return false
+	}
+	if utils.GetFileType(filename) != conf.IMAGE {
+		return false
+	}
+	if _, directDownload := c.GetQuery("d"); directDownload {
+		return false
+	}
+	return true
+}
+
 func Down(c *gin.Context) {
 	rawPath := c.MustGet("path").(string)
 	filename := stdpath.Base(rawPath)
@@ -29,7 +42,7 @@ func Down(c *gin.Context) {
 		common.ErrorResp(c, err, 500)
 		return
 	}
-	if common.ShouldProxy(storage, filename) {
+	if shouldQuarkImageViewProxy(c, storage, filename) || common.ShouldProxy(storage, filename) {
 		Proxy(c)
 		return
 	} else {
@@ -70,7 +83,7 @@ func Proxy(c *gin.Context) {
 		localProxy(c, link, file, storage.GetStorage().ProxyRange)
 		return
 	}
-	if canProxy(storage, filename) {
+	if shouldQuarkImageViewProxy(c, storage, filename) || canProxy(storage, filename) {
 		downProxyUrl := storage.GetStorage().DownProxyUrl
 		if downProxyUrl != "" {
 			_, ok := c.GetQuery("d")
